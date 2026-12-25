@@ -17,7 +17,9 @@ jobs:
 
       - name: Clone OpenWrt 23.05
         run: |
-          git clone -b openwrt-23.05 --single-branch https://github.com
+          HOST="github.com"
+          PATH_REPO="openwrt/openwrt.git"
+          git clone -b openwrt-23.05 --single-branch "https://${HOST}/${PATH_REPO}"
           cd openwrt
           ./scripts/feeds update -a
           ./scripts/feeds install -a
