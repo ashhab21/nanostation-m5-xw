@@ -50,7 +50,6 @@ jobs:
           	(2400 - 2494 @ 40), (30)
           	(4900 - 6100 @ 40), (30)
           EOF
-          make package/firmware/wireless-regdb/compile V=s
 
       - name: Compile Firmware
         run: |
