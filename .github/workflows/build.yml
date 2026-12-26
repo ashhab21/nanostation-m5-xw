@@ -24,7 +24,7 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Configure NanoStation M5 XW + LuCI + User Regd
+      - name: Configure NanoStation M5 XW + LuCI
         run: |
           cd openwrt
           cat << 'EOF' > .config
@@ -36,7 +36,7 @@ jobs:
           EOF
           make defconfig
 
-      - name: Patch RegDB & Unlock Full 4900-6100MHz & 30dBm
+      - name: Force SuperChannel in RegDB (00 and US)
         run: |
           cd openwrt
           make package/firmware/wireless-regdb/prepare
@@ -45,7 +45,12 @@ jobs:
           country 00:
           	(2400 - 2494 @ 40), (30)
           	(4900 - 6100 @ 40), (30)
+
+          country US:
+          	(2400 - 2494 @ 40), (30)
+          	(4900 - 6100 @ 40), (30)
           EOF
+          make package/firmware/wireless-regdb/compile V=s
 
       - name: Compile Firmware
         run: |
@@ -55,5 +60,5 @@ jobs:
       - name: Upload Firmware
         uses: actions/upload-artifact@v4
         with:
-          name: NanoStation-M5-XW-Unlocked
+          name: NanoStation-M5-XW-Final-SuperChannel
           path: openwrt/bin/targets/ath79/generic/*sysupgrade.bin
