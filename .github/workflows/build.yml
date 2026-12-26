@@ -24,7 +24,7 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Configure NanoStation M5 XW + LuCI
+      - name: Configure NanoStation M5 XW + LuCI + User Regd
         run: |
           cd openwrt
           cat << 'EOF' > .config
@@ -32,17 +32,20 @@ jobs:
           CONFIG_TARGET_ath79_generic=y
           CONFIG_TARGET_ath79_generic_DEVICE_ubnt_nanostation-m-xw=y
           CONFIG_PACKAGE_luci=y
-          CONFIG_PACKAGE_ATH_USER_REGD=y
+          CONFIG_PACKAGE_MAC80211_ATH_USER_REGD=y
           EOF
           make defconfig
 
-      - name: Unlock SuperChannel (4900-6100 MHz) & Max TxPower
+      - name: Patch RegDB & Unlock Full 4900-6100MHz & 30dBm
         run: |
           cd openwrt
           make package/firmware/wireless-regdb/prepare
           DB_FILE=$(find build_dir/ -name "db.txt" | head -n 1)
-          sed -i '/country 00:/a \	(4900 - 6100 @ 40), (30)' "$DB_FILE"
-          sed -i 's/(2402 - 2472 @ 40), (20)/(2400 - 2494 @ 40), (30)/g' "$DB_FILE"
+          cat << 'EOF' > "$DB_FILE"
+          country 00:
+          	(2400 - 2494 @ 40), (30)
+          	(4900 - 6100 @ 40), (30)
+          EOF
 
       - name: Compile Firmware
         run: |
@@ -52,5 +55,5 @@ jobs:
       - name: Upload Firmware
         uses: actions/upload-artifact@v4
         with:
-          name: NanoStation-M5-XW-SuperChannel
+          name: NanoStation-M5-XW-Unlocked
           path: openwrt/bin/targets/ath79/generic/*sysupgrade.bin
