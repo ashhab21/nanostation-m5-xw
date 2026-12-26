@@ -24,20 +24,6 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Unlock SuperChannel (4900-6100 MHz) & Max TxPower
-        run: |
-          cd openwrt
-          mkdir -p package/firmware/wireless-regdb/patches
-          cat << 'EOF' > package/firmware/wireless-regdb/patches/999-superchannel.patch
-          --- a/db.txt
-          +++ b/db.txt
-          @@ -1,5 +1,7 @@
-           country 00:
-          -	(2402 - 2472 @ 40), (20)
-          +	(2400 - 2494 @ 40), (30)
-          +	(4900 - 6100 @ 40), (30)
-          EOF
-
       - name: Configure NanoStation M5 XW + LuCI
         run: |
           cd openwrt
@@ -49,6 +35,14 @@ jobs:
           CONFIG_PACKAGE_ATH_USER_REGD=y
           EOF
           make defconfig
+
+      - name: Unlock SuperChannel (4900-6100 MHz) & Max TxPower
+        run: |
+          cd openwrt
+          make package/firmware/wireless-regdb/prepare
+          DB_FILE=$(find build_dir/ -name "db.txt" | head -n 1)
+          sed -i '/country 00:/a \	(4900 - 6100 @ 40), (30)' "$DB_FILE"
+          sed -i 's/(2402 - 2472 @ 40), (20)/(2400 - 2494 @ 40), (30)/g' "$DB_FILE"
 
       - name: Compile Firmware
         run: |
